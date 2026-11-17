@@ -103,6 +103,7 @@ typedef struct LEXER {
     size_t look_ahead_size;
 } Lexer;
 
+bool lexer_init(struct LEXER* lexer);
 bool lexer_look(struct LEXER* lexer);
 bool lexer_next(struct LEXER* lexer, struct LEXEME* lexeme);
 

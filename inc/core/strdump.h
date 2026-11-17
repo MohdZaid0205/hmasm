@@ -86,7 +86,7 @@
 #define LEXER_PRINT_ARG_STR(t)  t->l_no, t->c_no, t->size, t->data
 #define LEXER_PRINT_ARG_CHR(t)  t->l_no, t->c_no, t->data
 
-// execption block int _print_lexeme
+// lexer.h print unknown
 #define LEXER_PRINT_UKN "LEXEME type %(UNKNOWN%) while trying to print" NLINE
 #define LEXER_PRINT_UKN_INF INSET "Make sure to implement new lexeme types in %(_print_lexeme(...)%)" NLINE
 #define LEXER_PRINT_UKN_END "%s:%d" NLINE

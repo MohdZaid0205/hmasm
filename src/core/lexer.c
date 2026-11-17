@@ -2,8 +2,6 @@
 #include "logging.h"
 #include "exceptions.h"
 #include "strdump.h"
-#include <ctype.h>
-#include <stdio.h>
 
 // Implemetaion for _print_lexeme_[...]
 void _print_lexeme_idn(struct LEXEME_IDENTIFIER *idn) {
@@ -95,7 +93,7 @@ static const char* isawords[] = {
     "beq", "bneq",
     "bg" , "bgeq",
     "bs" , "bseq",
-    "jmp", "call",
+    "jmp", "call", "ret",
     "nop", "hlt" ,
     "int", "sti" , "cli",
 };
@@ -132,13 +130,12 @@ bool _begin_lit(char c, char* s) {
 bool _begin_opr(char c, char* s) {
     return CHECKC('=')
         || CHECKC('*')
-        || CHECKC('-');
+        || CHECKC('-')
+        || CHECKC('+');
 }
 bool _begin_nul(char c, char* s) {
     return true;
 }
-
-// retreive required part of content from file
 
 // collect identifiers
 bool _collect_idn(struct LEXER* lexer, struct LEXEME* lexeme) {
@@ -188,7 +185,8 @@ bool _collect_key(struct LEXER* lexer, struct LEXEME* lexeme) {
             key = (char*) isawords[i];
     lexeme->type = LEXEME_KEY;
     lexeme->as.key.data = key;
-    lexeme->as.key.size = sizeof(key);
+    lexeme->as.key.size = strlen(key);
+    fseek(lexer->file, ftell(lexer->file) + lexeme->as.key.size, SEEK_SET);
     return true;
 }
 
@@ -442,8 +440,8 @@ bool _collect_nul(struct LEXER* lexer, struct LEXEME* lexeme) {
     return true;
 }
 
-// LEXER look_ahead Implementaion
-bool lexer_look(struct LEXER* lexer) {
+// LEXER look_init Implementaion
+bool lexer_init(struct LEXER* lexer) {
     lexer->look_ahead_size = 1;
     
     for (size_t i=0; i<sizeof(keywords)/sizeof(keywords[0]); i++)
@@ -460,27 +458,53 @@ bool lexer_look(struct LEXER* lexer) {
     return lexer->look_ahead_size > 0;
 }
 
+// LEXER look_ahead Implementation
+bool lexer_look(struct LEXER* lexer) {
+
+    if (lexer->look_ahead_size == 0)
+        return false;   // FIXME: consider raising exception
+
+    long b = ftell(lexer->file);
+    fread(lexer->look_ahead_buff, sizeof(char), lexer->look_ahead_size, lexer->file);
+    fseek(lexer->file, b, SEEK_SET);
+    return true;
+}
+
 // LEXER implementation
 bool lexer_next(struct LEXER* lexer, struct LEXEME* lexeme) {
+    lexer_look(lexer);
     char c = fgetc(lexer->file);
     if (c == EOF)
         return false;
 
-    if (_begin_idn(c, lexer->look_ahead_buff)) {
+    // FIXME: remove asserts and comly with custom errors
+    if (_begin_pun(c, lexer->look_ahead_buff)) {
         fseek(lexer->file, -1, SEEK_CUR);
-        _collect_idn(lexer, lexeme);
+        assert(_collect_pun(lexer, lexeme));
+    } else if (_begin_opr(c, lexer->look_ahead_buff)) {
+        fseek(lexer->file, -1, SEEK_CUR);
+        assert(_collect_opr(lexer, lexeme));
+    } else if (_begin_key(c, lexer->look_ahead_buff)) {
+        fseek(lexer->file, -1, SEEK_CUR);
+        assert(_collect_key(lexer, lexeme));
     } else if (_begin_lit(c, lexer->look_ahead_buff)) {
         fseek(lexer->file, -1, SEEK_CUR);
-        _collect_lit(lexer, lexeme);
+        assert(_collect_lit(lexer, lexeme));
+    } else if (_begin_idn(c, lexer->look_ahead_buff)) {
+        fseek(lexer->file, -1, SEEK_CUR);
+        assert(_collect_idn(lexer, lexeme));
     } else {
         lexeme->type = LEXEME_NUL;
         if (CHECKC('\n'))
             lexeme->as.nul.data = 'N';
         else if (CHECKC(' '))
             lexeme->as.nul.data = 'S';
-        else
+        else {
             lexeme->as.nul.data = c;
+            // WARNING("MISSED :%c\n", {}, c);
+        }
     }
-    _print_lexeme(lexeme);
+    // if (lexeme->type != LEXEME_NUL)
+    //    _print_lexeme(lexeme);
     return true;
 }
