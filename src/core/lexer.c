@@ -388,6 +388,9 @@ bool _collect_lit(struct LEXER* lexer, struct LEXEME* lexeme) {
 
     if (isdigit(c)) {
         lexeme->as.lit.type = LITERAL_NUMERIC;
+        lexeme->as.lit.c_no = lexer->c_no;
+        lexeme->as.lit.l_no = lexer->l_no;
+        lexer->c_no += 2;
         if (CHECKC('0')) {
             c = fgetc(lexer->file);
             if (CHECKC('b'))
@@ -407,14 +410,21 @@ bool _collect_lit(struct LEXER* lexer, struct LEXEME* lexeme) {
             }
             // return false;   // FIXME: Raise exception of preceeding 0s or unrecognized base
         } else {
+            lexer->c_no -= 2;
             fseek(lexer->file, -1, SEEK_CUR);
             return _collect_lit_numeric_10(lexer, lexeme);
         }
     } else if (CHECKC('"')) {
         lexeme->as.lit.type = LITERAL_STRING;
+        lexeme->as.lit.c_no = lexer->c_no;
+        lexeme->as.lit.l_no = lexer->l_no;
+        lexer->c_no += 2;
         return _collect_lit_string(lexer, lexeme);
     } else if (CHECKC(';')) {
         lexeme->as.lit.type = LITERAL_COMMENT;
+        lexeme->as.lit.c_no = lexer->c_no;
+        lexeme->as.lit.l_no = lexer->l_no;
+        lexer->c_no += 2;
         c = fgetc(lexer->file);
         if (CHECKC(';'))
             return _collect_lit_comment_outline(lexer, lexeme);
@@ -429,6 +439,8 @@ bool _collect_opr(struct LEXER* lexer, struct LEXEME* lexeme) {
     // assuming we have checked that upcoming token is supposedly a operation
     lexeme->type = LEXEME_OPR;
     lexeme->as.opr.data = fgetc(lexer->file);
+    lexeme->as.opr.c_no = lexer->c_no;
+    lexeme->as.opr.l_no = lexer->l_no;
     return true;
 }
 
@@ -437,6 +449,8 @@ bool _collect_nul(struct LEXER* lexer, struct LEXEME* lexeme) {
     // assuming we have checked that upcoming token is unclassified
     lexeme->type = LEXEME_NUL;
     lexeme->as.nul.data = fgetc(lexer->file);
+    lexeme->as.nul.c_no = lexer->c_no;
+    lexeme->as.nul.l_no = lexer->l_no;
     return true;
 }
 
@@ -481,26 +495,41 @@ bool lexer_next(struct LEXER* lexer, struct LEXEME* lexeme) {
     if (_begin_pun(c, lexer->look_ahead_buff)) {
         fseek(lexer->file, -1, SEEK_CUR);
         assert(_collect_pun(lexer, lexeme));
+        lexer->c_no += 1;
     } else if (_begin_opr(c, lexer->look_ahead_buff)) {
         fseek(lexer->file, -1, SEEK_CUR);
         assert(_collect_opr(lexer, lexeme));
+        lexer->c_no += 1;
     } else if (_begin_key(c, lexer->look_ahead_buff)) {
         fseek(lexer->file, -1, SEEK_CUR);
         assert(_collect_key(lexer, lexeme));
+        lexer->c_no += lexeme->as.key.size;
     } else if (_begin_lit(c, lexer->look_ahead_buff)) {
         fseek(lexer->file, -1, SEEK_CUR);
         assert(_collect_lit(lexer, lexeme));
+        lexer->c_no += lexeme->as.lit.size;
     } else if (_begin_idn(c, lexer->look_ahead_buff)) {
         fseek(lexer->file, -1, SEEK_CUR);
         assert(_collect_idn(lexer, lexeme));
+        lexer->c_no += lexeme->as.idn.size;
     } else {
         lexeme->type = LEXEME_NUL;
-        if (CHECKC('\n'))
+        if (CHECKC('\n')) {
             lexeme->as.nul.data = 'N';
-        else if (CHECKC(' '))
+            lexeme->as.nul.l_no = lexer->l_no;
+            lexeme->as.nul.c_no = lexer->c_no;
+            lexer->l_no += 1;
+            lexer->c_no  = 0;
+        } else if (CHECKC(' ')) {
             lexeme->as.nul.data = 'S';
-        else {
+            lexeme->as.nul.l_no = lexer->l_no;
+            lexeme->as.nul.c_no = lexer->c_no;
+            lexer->c_no += 1;
+        } else {
             lexeme->as.nul.data = c;
+            lexeme->as.nul.l_no = lexer->l_no;
+            lexeme->as.nul.c_no = lexer->c_no;
+            lexer->c_no += 1;
             // WARNING("MISSED :%c\n", {}, c);
         }
     }
