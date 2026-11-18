@@ -51,7 +51,7 @@ typedef enum LEXEME_TYPE {
 // single-character tokens store the raw `char` directly. Every payload retains |
 // its starting line (`l_no`) and column (`c_no`) in the source file.           |
 //                                                                              |
-// Each structure is paired with an internal `_print_lexeme_*` helper used for  |
+// Each structure is paired with an internal `_debug_lexeme_*` helper used for  |
 // debugging and dumping token streams.                                         |
 // -----------------------------------------------------------------------------+
 
@@ -61,10 +61,10 @@ typedef struct LEXEME_IDENTIFIER {
     size_t l_no;                    // Line number where the identifier starts
     size_t c_no;                    // Column number where the identifier starts
     size_t size;                    // Length of the identifier string
-    char* data;                     // Pointer to identifier character data
+    char*  data;                    // Pointer to identifier character data
 } LexemeIdentifier, LexIdn;
 
-void _print_lexeme_idn(struct LEXEME_IDENTIFIER* idn);
+void _debug_lexeme_idn(struct LEXEME_IDENTIFIER* idn);
 
 // struct LEXEME_PUNCTUATION aka LexemePunctuation & LexPun
 // Holds single-character structural delimiters (e.g., ':', ',', '%', '(', ')').
@@ -74,7 +74,7 @@ typedef struct LEXEME_PUNCTUATION {
     char   data;                    // Raw punctuation character
 } LexemePunctuation, LexPun;
 
-void _print_lexeme_pun(struct LEXEME_PUNCTUATION* pun);
+void _debug_lexeme_pun(struct LEXEME_PUNCTUATION* pun);
 
 // struct LEXEME_KEYWORD aka LexemeKeyword & LexKey
 // Holds reserved ISA mnemonics and assembler directives (e.g., mov, add, jmp).
@@ -85,7 +85,7 @@ typedef struct LEXEME_KEYWORD {
     char*  data;                    // Pointer to keyword character data
 } LexemeKeyword, LexKey;
 
-void _print_lexeme_key(struct LEXEME_KEYWORD* key);
+void _debug_lexeme_key(struct LEXEME_KEYWORD* key);
 
 // enum LEXEME_LITERAL_TYPE aka LexemeLiteralType & LexLitType
 // Sub-categorizes constant values and non-code text captured as literals.
@@ -109,9 +109,14 @@ typedef struct LEXEME_LITERAL {
     size_t c_no;                    // Column number where the literal starts
     size_t size;                    // Length of the literal payload
     char*  data;                    // Pointer to raw literal character data
+    union {
+        enum { B2, B8, B10, B16 } num;  // raw numeric representation
+        enum { INLINE, OUTLINE  } com;  // raw comment format
+        enum { SINGLE, DOCUMENT } str;  // raw string type
+    } meta;
 } LexemeLiteral, LexLit;
 
-void _print_lexeme_lit(struct LEXEME_LITERAL* lit);
+void _debug_lexeme_lit(struct LEXEME_LITERAL* lit);
 
 // struct LEXEME_OPERATION aka LexemeOperation & LexOpr
 // Holds single-character unary or arithmetic operators (e.g., '-', '+', '*').
@@ -121,7 +126,7 @@ typedef struct LEXEME_OPERATION {
     char   data;                    // Raw operator character
 } LexemeOperation, LexOpr;
 
-void _print_lexeme_opr(struct LEXEME_OPERATION* opr);
+void _debug_lexeme_opr(struct LEXEME_OPERATION* opr);
 
 // struct LEXEME_NULL aka LexemeNull & LexNul
 // Fallback payload capturing unrecognized or invalid characters for erroring.
@@ -131,7 +136,7 @@ typedef struct LEXEME_NULL {
     char   data;                    // Raw unrecognized character
 } LexemeNull, LexNul;
 
-void _print_lexeme_nul(struct LEXEME_NULL* nul);
+void _debug_lexeme_nul(struct LEXEME_NULL* nul);
 
 // struct LEXEME aka Lexeme & Lex
 // Tagged union representing a single token emitted by the lexer.
@@ -152,10 +157,10 @@ typedef struct LEXEME {
     } as;
 } Lexeme, Lex;
 
-// _print_lexeme
-// Top-level debug printer that dispatches to the appropriate `_print_lexeme_*`
+// _debug_lexeme
+// Top-level debug printer that dispatches to the appropriate `_debug_lexeme_*`
 // helper based on `lex->type`.
-void _print_lexeme(struct LEXEME* lex);
+void _debug_lexeme(struct LEXEME* lex);
 
 // [ INFO ] --------------------------------------------------------------------+
 // The `LEXER` structure encapsulates the active scanning state over an open   |

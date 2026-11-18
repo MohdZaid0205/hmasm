@@ -3,46 +3,46 @@
 #include "exceptions.h"
 #include "strdump.h"
 
-// Implemetaion for _print_lexeme_[...]
-void _print_lexeme_idn(struct LEXEME_IDENTIFIER *idn) {
+// Implemetaion for _debug_lexeme_[...]
+void _debug_lexeme_idn(struct LEXEME_IDENTIFIER *idn) {
     DEBUG(LEXER_PRINT_IDN, {}, LEXER_PRINT_ARG_STR(idn));
 }
-void _print_lexeme_pun(struct LEXEME_PUNCTUATION *pun) {
+void _debug_lexeme_pun(struct LEXEME_PUNCTUATION *pun) {
     DEBUG(LEXER_PRINT_PUN, {}, LEXER_PRINT_ARG_CHR(pun));
 }
-void _print_lexeme_key(struct LEXEME_KEYWORD* key) {
+void _debug_lexeme_key(struct LEXEME_KEYWORD* key) {
     DEBUG(LEXER_PRINT_KEY, {}, LEXER_PRINT_ARG_STR(key));
 }
-void _print_lexeme_lit(struct LEXEME_LITERAL* lit) {
+void _debug_lexeme_lit(struct LEXEME_LITERAL* lit) {
     DEBUG(LEXER_PRINT_LIT, {}, LEXER_PRINT_ARG_STR(lit));
 }
-void _print_lexeme_opr(struct LEXEME_OPERATION* opr) {
+void _debug_lexeme_opr(struct LEXEME_OPERATION* opr) {
     DEBUG(LEXER_PRINT_OPR, {}, LEXER_PRINT_ARG_CHR(opr));
 }
-void _print_lexeme_nul(struct LEXEME_NULL* nul) {
+void _debug_lexeme_nul(struct LEXEME_NULL* nul) {
     DEBUG(LEXER_PRINT_NUL, {}, LEXER_PRINT_ARG_CHR(nul));
 }
 
 // Implementaion for print_lexeme
-void _print_lexeme(struct LEXEME *lex) {
+void _debug_lexeme(struct LEXEME *lex) {
     switch (lex->type) {
         case LEXEME_IDN:
-            _print_lexeme_idn(&lex->as.idn);
+            _debug_lexeme_idn(&lex->as.idn);
             break;
         case LEXEME_PUN:
-            _print_lexeme_pun(&lex->as.pun);
+            _debug_lexeme_pun(&lex->as.pun);
             break;
         case LEXEME_KEY:
-            _print_lexeme_key(&lex->as.key);
+            _debug_lexeme_key(&lex->as.key);
             break;
         case LEXEME_LIT:
-            _print_lexeme_lit(&lex->as.lit);
+            _debug_lexeme_lit(&lex->as.lit);
             break;
         case LEXEME_OPR:
-            _print_lexeme_opr(&lex->as.opr);
+            _debug_lexeme_opr(&lex->as.opr);
             break;
         case LEXEME_NUL:
-            _print_lexeme_nul(&lex->as.nul);
+            _debug_lexeme_nul(&lex->as.nul);
             break;
         default:
             EXCEPTION(LEXER_PRINT_UKN, {
@@ -226,6 +226,7 @@ bool _collect_lit_numeric_2(struct LEXER* lexer, struct LEXEME* lexeme) {
             || CHECKC('1')
         );
     }
+    lexeme->as.lit.meta.num = B2;
     return result;
 }
 
@@ -248,6 +249,7 @@ bool _collect_lit_numeric_8(struct LEXER* lexer, struct LEXEME* lexeme) {
             || CHECKC('7')
         );
     }
+    lexeme->as.lit.meta.num = B8;
     return result;
 }
 
@@ -272,6 +274,7 @@ bool _collect_lit_numeric_10(struct LEXER* lexer, struct LEXEME* lexeme) {
             || CHECKC('9')
         );
     }
+    lexeme->as.lit.meta.num = B10;
     return result;
 }
 
@@ -302,6 +305,7 @@ bool _collect_lit_numeric_16(struct LEXER* lexer, struct LEXEME* lexeme) {
             || CHECKC('F')
         );
     }
+    lexeme->as.lit.meta.num = B16;
     return result;
 }
 
@@ -325,6 +329,7 @@ bool _collect_lit_string(struct LEXER* lexer, struct LEXEME* lexeme) {
     fseek(lexer->file, b, SEEK_SET);
     fread(lexeme->as.lit.data, sizeof(char), e-b-1, lexer->file);
     lexeme->as.lit.data[e-b-1] = '\0';
+    lexeme->as.lit.meta.str = SINGLE;
     assert(fgetc(lexer->file) == '"');  // FIXME: raise exception when end is not "
     return true;
 }
@@ -349,6 +354,7 @@ bool _collect_lit_comment_outline(struct LEXER* lexer, struct LEXEME* lexeme) {
     fseek(lexer->file, b, SEEK_SET);
     fread(lexeme->as.lit.data, sizeof(char), e-b-1, lexer->file);
     lexeme->as.lit.data[e-b-1] = '\0';
+    lexeme->as.lit.meta.com = OUTLINE;
 
     return true;
 }
@@ -374,6 +380,7 @@ bool _collect_lit_comment_inline(struct LEXER* lexer, struct LEXEME* lexeme) {
     fseek(lexer->file, b, SEEK_SET);
     fread(lexeme->as.lit.data, sizeof(char), e-b-1, lexer->file);
     lexeme->as.lit.data[e-b-1] = '\0';
+    lexeme->as.lit.meta.com = INLINE;
 
     c = fgetc(lexer->file);
     assert(CHECKC(';'));    // FIXME: Raise exception when line ends or eof hist before closing;
@@ -534,6 +541,6 @@ bool lexer_next(struct LEXER* lexer, struct LEXEME* lexeme) {
         }
     }
     // if (lexeme->type != LEXEME_NUL)
-    //    _print_lexeme(lexeme);
+    //    _debug_lexeme(lexeme);
     return true;
 }
