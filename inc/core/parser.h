@@ -4,7 +4,7 @@
 #include "pch.h"
 #include "lexer.h"
 
-typedef enum TOKEN {
+typedef enum TOKEN_KIND {
 
     // KEYWORDS
     T_ALIGN,        // align data
@@ -64,6 +64,12 @@ typedef enum TOKEN {
     T_COMMA,        // ,
     T_DOT,          // .
 
+    // OPERATION
+    T_PLUS,         // +
+    T_MINUS,        // -
+    T_STAR,         // *
+    T_EQUAL,        // =
+
     // IDENTIFIER
     T_IDENTIFIER,   // [a-zA-Z_][a-zA-Z0-9_]*
 
@@ -77,8 +83,8 @@ typedef enum TOKEN {
     T_NLINE,        // '\n'
     T_NULL,
 
-} Token;
+} TokenKind;
 
-enum TOKEN lexeme_as_token(struct LEXEME* lexeme);
+enum TOKEN_KIND lexeme_as_token(struct LEXEME* lexeme);
 
 #endif
