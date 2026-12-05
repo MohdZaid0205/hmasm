@@ -62,6 +62,8 @@ void _debug_lexeme(struct LEXEME *lex) {
                 || s[strlen(v)] == '\n'         \
                 || s[strlen(v)] == '\t'         \
                 || s[strlen(v)] == '\0'         \
+                || !isalpha(s[strlen(v)])       \
+                || !isalnum(s[strlen(v)])       \
                 || s[strlen(v)] == EOF          \
         )
 
@@ -522,13 +524,13 @@ bool lexer_next(struct LEXER* lexer, struct LEXEME* lexeme) {
     } else {
         lexeme->type = LEXEME_NUL;
         if (CHECKC('\n')) {
-            lexeme->as.nul.data = 'N';
+            lexeme->as.nul.data = c;
             lexeme->as.nul.l_no = lexer->l_no;
             lexeme->as.nul.c_no = lexer->c_no;
             lexer->l_no += 1;
             lexer->c_no  = 0;
         } else if (CHECKC(' ')) {
-            lexeme->as.nul.data = 'S';
+            lexeme->as.nul.data = c;
             lexeme->as.nul.l_no = lexer->l_no;
             lexeme->as.nul.c_no = lexer->c_no;
             lexer->c_no += 1;
