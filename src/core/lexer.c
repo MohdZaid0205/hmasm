@@ -497,8 +497,14 @@ bool lexer_look(struct LEXER* lexer) {
 bool lexer_next(struct LEXER* lexer, struct LEXEME* lexeme) {
     lexer_look(lexer);
     char c = fgetc(lexer->file);
-    if (c == EOF)
+
+    if (c == EOF) {
+        lexer->c_no += 1;
+        lexeme->as.nul.l_no = lexer->l_no;
+        lexeme->as.nul.c_no = lexer->c_no;
+        lexeme->as.nul.data = EOF;
         return false;
+    }
 
     // FIXME: remove asserts and comly with custom errors
     if (_begin_pun(c, lexer->look_ahead_buff)) {

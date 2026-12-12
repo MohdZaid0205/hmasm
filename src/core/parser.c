@@ -9,8 +9,7 @@
 // lexeme as token for state machine
 enum TOKEN_KIND lexeme_as_token(struct LEXEME* lexeme) {
 
-    char c;
-    const char* s;
+    char c; const char* s;
 
     switch (lexeme->type) {
 
@@ -116,7 +115,19 @@ enum TOKEN_KIND lexeme_as_token(struct LEXEME* lexeme) {
             break;
 
         case LEXEME_NUL:
-            return T_NULL;
+            c = lexeme->as.nul.data;
+
+            if      (COMPARABLE_C(0x0f))
+                return T_START;
+            else if (COMPARABLE_C(' '))
+                return T_SPACE;
+            else if (COMPARABLE_C('\n'))
+                return T_NLINE;
+            else if (COMPARABLE_C(EOF))
+                return T_END;
+            else
+                return T_NULL;
+            break;
 
         default:
             return T_NULL;

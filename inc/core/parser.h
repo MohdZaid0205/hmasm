@@ -79,8 +79,10 @@ typedef enum TOKEN_KIND {
     T_COMMENT,      // ;; _any_ , ;_any_;
 
     // NULL
+    T_START,        // START
     T_SPACE,        // ' '
     T_NLINE,        // '\n'
+    T_END,          // EOF
     T_NULL,
 
 } TokenKind;
