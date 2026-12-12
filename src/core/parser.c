@@ -44,7 +44,9 @@ enum TOKEN_KIND lexeme_as_token(struct LEXEME* lexeme) {
             break;
 
         case LEXEME_IDN:
+            return T_IDENTIFIER;
             break;
+
         case LEXEME_KEY:
             s = lexeme->as.key.data;
 
@@ -102,7 +104,7 @@ enum TOKEN_KIND lexeme_as_token(struct LEXEME* lexeme) {
         case LEXEME_LIT:
             LexemeLiteralType type = lexeme->as.lit.type;
 
-            if (type == LITERAL_STRING)
+            if      (type == LITERAL_STRING )
                 return T_STRING;
             else if (type == LITERAL_NUMERIC)
                 return T_NUMERIC;
