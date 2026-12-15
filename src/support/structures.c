@@ -1,0 +1,93 @@
+#include "structures.h"
+
+// Linked List Implementation
+
+struct ListNode* create_singly_node(void* value) {
+    struct ListNode* node = malloc(sizeof(struct ListNode));
+    node->node_t = NODE_SINGLY;
+    node->as.singly->data = value;
+    node->as.singly->next = NULL;
+    return node;
+}
+
+struct ListNode* create_doubly_node(void* value) {
+    struct ListNode* node = malloc(sizeof(struct ListNode));
+    node->node_t = NODE_DOUBLY;
+    node->as.doubly->data = value;
+    node->as.doubly->next = NULL;
+    node->as.doubly->prev = NULL;
+    return node;
+}
+
+
+struct ListNode* traverse_next_or_null(struct ListNode* node) {
+    if (node == NULL)
+        return NULL;
+    switch (node->node_t) {
+        case NODE_SINGLY:
+            return (struct ListNode*) node->as.singly->next;
+        case NODE_DOUBLY:
+            return (struct ListNode*) node->as.doubly->next;
+        default:
+            return NULL;
+    }
+}
+
+struct ListNode* traverse_prev_or_null(struct ListNode* node) {
+    if (node == NULL)
+        return NULL;
+    switch (node->node_t) {
+        case NODE_DOUBLY:
+            return (struct ListNode*) node->as.doubly->prev;
+        default:
+            return NULL;
+    }
+}
+
+bool attach_next_or_not(struct ListNode* node, struct ListNode* next) {
+    if (node == NULL)
+        return false;
+    switch (node->node_t) {
+        case NODE_SINGLY:
+            if (node->as.singly->next == next)
+                return true;
+            node->as.singly->next = (void*) next;
+            attach_prev_or_not(next, node);
+            return true;
+        case NODE_DOUBLY:
+            if (node->as.doubly->next == next)
+                return true;
+            node->as.doubly->next = (void*) next;
+            attach_prev_or_not(next, node);
+            return true;
+        default:
+            return false;
+    }
+}
+
+bool attach_prev_or_not(struct ListNode* node, struct ListNode* prev) {
+    if (node == NULL)
+        return false;
+    switch (node->node_t) {
+        case NODE_SINGLY:
+            attach_next_or_not(prev, node);
+            return false;
+        case NODE_DOUBLY:
+            if (node->as.doubly->prev == prev)
+                return true;
+            node->as.doubly->prev = (void*) prev;
+            attach_next_or_not(prev, node);
+            return true;
+        default:
+            return false;
+    }
+}
+
+
+struct ListNode* detach_next_or_null(struct ListNode* node) {
+    return NULL;
+}
+
+struct ListNode* detach_prev_or_null(struct ListNode* node) {
+    return NULL;
+}
