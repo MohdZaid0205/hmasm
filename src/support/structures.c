@@ -56,6 +56,8 @@ struct ListNode* traverse_prev_or_null(struct ListNode* node) {
 }
 
 // attach a new next node to a given node
+// WARN: forgetting next and failing to delete will cause memory leak
+// WARN: this overwrites the next node, make sure to detach next before attaching
 bool attach_next_or_not(struct ListNode* node, struct ListNode* next) {
     if (node == NULL)
         return false;
@@ -79,6 +81,7 @@ bool attach_next_or_not(struct ListNode* node, struct ListNode* next) {
 
 // attach a new previous node to given node
 // WARN: forgetting previous and failing to delete will cause memory leak
+// WARN: this overwrites the next node, make sure to detach next before attaching
 bool attach_prev_or_not(struct ListNode* node, struct ListNode* prev) {
     if (node == NULL)
         return false;
@@ -217,6 +220,8 @@ struct TreeNode* traverse_p_or_null(struct TreeNode* node) {
 }
 
 // attach left or fail to attach left of treenode
+// WARN: forgetting previous left of node after attaching (l) will cause mem leak
+// WARN: to avoid memory leak, make sure to detach left befor attaching new
 bool attach_l_or_not(struct TreeNode* node, struct TreeNode* l) {
     if (node == NULL)
         return false;
@@ -246,6 +251,8 @@ bool attach_l_or_not(struct TreeNode* node, struct TreeNode* l) {
 }
 
 // attach right or fail to attach right of treenode
+// WARN: forgetting previous right of node after attaching (r) will cause mem leak
+// WARN: to avoid memory leak, make sure to detach right befor attaching new
 bool attach_r_or_not(struct TreeNode* node, struct TreeNode* r) {
     if (node == NULL)
         return false;
