@@ -1,4 +1,5 @@
 #include "structures.h"
+#include "parser.h"
 
 // Linked List Implementation
 
@@ -18,7 +19,6 @@ struct ListNode* create_doubly_node(void* value) {
     node->as.doubly->prev = NULL;
     return node;
 }
-
 
 struct ListNode* traverse_next_or_null(struct ListNode* node) {
     if (node == NULL)
@@ -85,9 +85,36 @@ bool attach_prev_or_not(struct ListNode* node, struct ListNode* prev) {
 
 
 struct ListNode* detach_next_or_null(struct ListNode* node) {
-    return NULL;
+    if (node == NULL)
+        return NULL;
+    struct ListNode* next;
+    switch (node->node_t) {
+        case NODE_SINGLY:
+            next = node->as.singly->next;
+            detach_prev_or_null(next);
+            node->as.singly->next = NULL;
+            return next;
+        case NODE_DOUBLY:
+            next = node->as.doubly->next;
+            detach_prev_or_null(next);
+            node->as.doubly->next = NULL;
+            return next;
+        default:
+            return NULL;
+    }
 }
 
 struct ListNode* detach_prev_or_null(struct ListNode* node) {
-    return NULL;
+    if (node == NULL)
+        return NULL;
+    struct ListNode* prev;
+    switch (node->node_t) {
+        case NODE_DOUBLY:
+            prev = node->as.doubly->prev;
+            detach_next_or_null(prev);
+            node->as.doubly->prev = NULL;
+            return prev;
+        default:
+            return NULL;
+    }
 }
