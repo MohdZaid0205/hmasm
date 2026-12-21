@@ -136,9 +136,15 @@ struct ListNode* detach_prev_or_null(struct ListNode* node) {
 }
 
 // delete given node
+// WARN: make sure to detach relavant nodes before deleting
 void delete_list_node(struct ListNode *node) {
-    if (node != NULL)
-        free(node);
+    if (node == NULL)
+        return;
+    struct ListNode* prev = detach_prev_or_null(node);
+    struct ListNode* next = detach_next_or_null(node);
+    free(node);
+    delete_list_node(prev);
+    delete_list_node(next);
 }
 
 // -----------------------------------------------------------------------------+
