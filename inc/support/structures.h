@@ -94,6 +94,18 @@ struct TerNode {
     void* r;    // right
 };
 
+// [ INFO ] --------------------------------------------------------------------+
+// TreeNode is the actual structure allocated (preferably on the heap) to unify |
+// binary nodes and parent-linked ternary tree nodes.                           |
+//                                                                              |
+// node_t:                                                                      |
+//      TREE_NODE_2: underlying data is a binary tree node (BinNode).           |
+//      TREE_NODE_3: underlying data is a parent-linked node (TerNode).         |
+// as:                                                                          |
+//      .bin: use as a binary tree node.                                        |
+//      .ter: use as a binary tree node with a parent pointer.                  |
+// -----------------------------------------------------------------------------+
+
 struct TreeNode {
     enum {
         TREE_NODE_2,
