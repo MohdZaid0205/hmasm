@@ -216,12 +216,62 @@ struct TreeNode* traverse_p_or_null(struct TreeNode* node) {
     }
 }
 
+// attach left or fail to attach left of treenode
 bool attach_l_or_not(struct TreeNode* node, struct TreeNode* l) {
-    return false;
+    if (node == NULL)
+        return false;
+
+    switch (node->node_t) {
+        case TREE_NODE_2:
+            node->as.bin->l = l;
+            break;
+        case TREE_NODE_3:
+            node->as.ter->l = l;
+            break;
+        default:
+            break;
+    }
+
+    if (l == NULL)
+        return true;
+
+    switch (l->node_t) {
+        case TREE_NODE_3:
+            l->as.ter->p = node;
+            break;
+        default:
+            break;
+    }
+    return true;
 }
 
+// attach right or fail to attach right of treenode
 bool attach_r_or_not(struct TreeNode* node, struct TreeNode* r) {
-    return false;
+    if (node == NULL)
+        return false;
+
+    switch (node->node_t) {
+        case TREE_NODE_2:
+            node->as.bin->r = r;
+            break;
+        case TREE_NODE_3:
+            node->as.ter->r = r;
+            break;
+        default:
+            break;
+    }
+
+    if (r == NULL)
+        return true;
+
+    switch (r->node_t) {
+        case TREE_NODE_3:
+            r->as.ter->p = node;
+            break;
+        default:
+            break;
+    }
+    return true;
 }
 
 struct TreeNode* detach_l_or_null(struct TreeNode* node) {
