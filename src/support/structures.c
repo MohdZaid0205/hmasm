@@ -281,15 +281,76 @@ bool attach_r_or_not(struct TreeNode* node, struct TreeNode* r) {
     return true;
 }
 
+// datach left of current node if it exists
 struct TreeNode* detach_l_or_null(struct TreeNode* node) {
-    return NULL;
+    if (node == NULL)
+        return NULL;
+    struct TreeNode* l;
+    switch (node->node_t) {
+        case TREE_NODE_2:
+            l = node->as.bin->l;
+            node->as.bin->l = NULL;
+            break;
+        case TREE_NODE_3:
+            l = node->as.ter->l;
+            node->as.ter->l = NULL;
+            break;
+        default:
+            l = NULL;
+            break;
+    }
+    switch (l->node_t) {
+        case TREE_NODE_3:
+            if (l->as.ter->p == node)
+                l->as.ter->p = NULL;
+            break;
+        default:
+            break;
+    }
+    return l;
 }
 
+// datach right of current node if it exists
 struct TreeNode* detach_r_or_null(struct TreeNode* node) {
-    return NULL;
+    if (node == NULL)
+        return NULL;
+    struct TreeNode* r;
+    switch (node->node_t) {
+        case TREE_NODE_2:
+            r = node->as.bin->r;
+            node->as.bin->r = NULL;
+            break;
+        case TREE_NODE_3:
+            r = node->as.ter->r;
+            node->as.ter->r = NULL;
+            break;
+        default:
+            r = NULL;
+            break;
+    }
+    switch (r->node_t) {
+        case TREE_NODE_3:
+            if (r->as.ter->p == node)
+                r->as.ter->p = NULL;
+            break;
+        default:
+            break;
+    }
+    return r;
 }
 
+// delete tree node from memory
+// WARN: make sure to detach relavant nodes before deleting (cascade)
+// WARN: only deletes the subtree below current node, not the parent
 void delete_tree_node(struct TreeNode* node) {
-
+    if (node == NULL)
+        return;
+    // struct TreeNode* p = traverse_p_or_null(node);
+    // delete_tree_node(p);
+    struct TreeNode* l = detach_l_or_null(node);
+    struct TreeNode* r = detach_r_or_null(node);
+    delete_tree_node(l);
+    delete_tree_node(r);
+    free(node);
 }
 
