@@ -1,7 +1,13 @@
 #include "structures.h"
-#include "parser.h"
 
-// Linked List Implementation
+// -----------------------------------------------------------------------------+
+//  _    _      _          _   _    _    _                                      |
+// | |  (_)_ _ | |_____ __| | | |  (_)__| |_        Single Node                 |
+// | |__| | ' \| / / -_) _` | | |__| (_-<  _|       Doubly Node                 |
+// |____|_|_||_|_\_\___\__,_| |____|_/__/\__|       Unitfied List Node          |
+//                                                                              |
+// -----------------------------------------------------------------------------+
+
 
 // create a singly linked list
 struct ListNode* create_singly_node(void* value) {
@@ -133,5 +139,53 @@ struct ListNode* detach_prev_or_null(struct ListNode* node) {
 void delete_list_node(struct ListNode *node) {
     if (node != NULL)
         free(node);
+}
+
+// -----------------------------------------------------------------------------+
+//   _____              _  _         _                                          |
+//  |_   _| _ ___ ___  | \| |___  __| |___ ___      BinNode                     |
+//    | || '_/ -_) -_) | .` / _ \/ _` / -_|_-<      TerNode                     |
+//    |_||_| \___\___| |_|\_\___/\__,_\___/__/      TreeNode                    |
+//                                                                              |
+// -----------------------------------------------------------------------------+
+
+struct TreeNode* create_bin_tree_node(void* data) {
+    return NULL;
+}
+
+struct TreeNode* create_ter_tree_node(void* data) {
+    return NULL;
+}
+
+struct TreeNode* traverse_l_or_null(struct TreeNode* node) {
+    return NULL;
+}
+
+struct TreeNode* traverse_p_or_null(struct TreeNode* node) {
+    return NULL;
+}
+
+struct TreeNode* traverse_r_or_null(struct TreeNode* node) {
+    return NULL;
+}
+
+bool attach_l_or_not(struct TreeNode* node, struct TreeNode* l) {
+    return false;
+}
+
+bool attach_r_or_not(struct TreeNode* node, struct TreeNode* r) {
+    return false;
+}
+
+struct TreeNode* detach_l_or_null(struct TreeNode* node) {
+    return NULL;
+}
+
+struct TreeNode* detach_r_or_null(struct TreeNode* node) {
+    return NULL;
+}
+
+void delete_tree_node(struct TreeNode* node) {
+
 }
 
