@@ -3,6 +3,7 @@
 
 // Linked List Implementation
 
+// create a singly linked list
 struct ListNode* create_singly_node(void* value) {
     struct ListNode* node = malloc(sizeof(struct ListNode));
     node->node_t = NODE_SINGLY;
@@ -11,6 +12,7 @@ struct ListNode* create_singly_node(void* value) {
     return node;
 }
 
+// create a doubly linked list
 struct ListNode* create_doubly_node(void* value) {
     struct ListNode* node = malloc(sizeof(struct ListNode));
     node->node_t = NODE_DOUBLY;
@@ -20,6 +22,7 @@ struct ListNode* create_doubly_node(void* value) {
     return node;
 }
 
+// traverse a linked list to next (if exists)
 struct ListNode* traverse_next_or_null(struct ListNode* node) {
     if (node == NULL)
         return NULL;
@@ -33,6 +36,8 @@ struct ListNode* traverse_next_or_null(struct ListNode* node) {
     }
 }
 
+// traverse a linked lisnt to prev (if exists)
+// WARN: forgetting previous and failing to delete will cause memory leak
 struct ListNode* traverse_prev_or_null(struct ListNode* node) {
     if (node == NULL)
         return NULL;
@@ -44,6 +49,7 @@ struct ListNode* traverse_prev_or_null(struct ListNode* node) {
     }
 }
 
+// attach a new next node to a given node
 bool attach_next_or_not(struct ListNode* node, struct ListNode* next) {
     if (node == NULL)
         return false;
@@ -65,6 +71,8 @@ bool attach_next_or_not(struct ListNode* node, struct ListNode* next) {
     }
 }
 
+// attach a new previous node to given node
+// WARN: forgetting previous and failing to delete will cause memory leak
 bool attach_prev_or_not(struct ListNode* node, struct ListNode* prev) {
     if (node == NULL)
         return false;
@@ -83,7 +91,7 @@ bool attach_prev_or_not(struct ListNode* node, struct ListNode* prev) {
     }
 }
 
-
+// detach next (if possible)
 struct ListNode* detach_next_or_null(struct ListNode* node) {
     if (node == NULL)
         return NULL;
@@ -104,6 +112,8 @@ struct ListNode* detach_next_or_null(struct ListNode* node) {
     }
 }
 
+// detach previous (if possible)
+// WARN: forgetting previous and failing to delete will cause memory leak
 struct ListNode* detach_prev_or_null(struct ListNode* node) {
     if (node == NULL)
         return NULL;
@@ -118,3 +128,10 @@ struct ListNode* detach_prev_or_null(struct ListNode* node) {
             return NULL;
     }
 }
+
+// delete given node
+void delete_list_node(struct ListNode *node) {
+    if (node != NULL)
+        free(node);
+}
+
