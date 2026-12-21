@@ -149,24 +149,65 @@ void delete_list_node(struct ListNode *node) {
 //                                                                              |
 // -----------------------------------------------------------------------------+
 
+// create new binary node
 struct TreeNode* create_bin_tree_node(void* data) {
-    return NULL;
+    struct TreeNode* node = malloc(sizeof(struct TreeNode));
+    node->node_t = TREE_NODE_2;
+    node->as.bin->data = data;
+    node->as.bin->l = NULL;
+    node->as.bin->r = NULL;
+    return node;
 }
 
+// create new tertiary node
 struct TreeNode* create_ter_tree_node(void* data) {
-    return NULL;
+    struct TreeNode* node = malloc(sizeof(struct TreeNode));
+    node->node_t = TREE_NODE_3;
+    node->as.ter->data = data;
+    node->as.ter->l = NULL;
+    node->as.ter->p = NULL;
+    node->as.ter->r = NULL;
+    return node;
 }
 
+// traverse left of treenode if it exists
 struct TreeNode* traverse_l_or_null(struct TreeNode* node) {
-    return NULL;
+    if (node == NULL)
+        return NULL;
+    switch (node->node_t) {
+        case TREE_NODE_2:
+            return node->as.bin->l;
+        case TREE_NODE_3:
+            return node->as.ter->l;
+        default:
+            return NULL;
+    }
 }
 
-struct TreeNode* traverse_p_or_null(struct TreeNode* node) {
-    return NULL;
-}
-
+// traverse right of treenode if it exists
 struct TreeNode* traverse_r_or_null(struct TreeNode* node) {
-    return NULL;
+    if (node == NULL)
+        return NULL;
+    switch (node->node_t) {
+        case TREE_NODE_2:
+            return node->as.bin->r;
+        case TREE_NODE_3:
+            return node->as.ter->r;
+        default:
+            return NULL;
+    }
+}
+
+// traverse parent of treenode if it exists
+struct TreeNode* traverse_p_or_null(struct TreeNode* node) {
+    if (node == NULL)
+        return NULL;
+    switch (node->node_t) {
+        case TREE_NODE_3:
+            return node->as.ter->p;
+        default:
+            return NULL;
+    }
 }
 
 bool attach_l_or_not(struct TreeNode* node, struct TreeNode* l) {
